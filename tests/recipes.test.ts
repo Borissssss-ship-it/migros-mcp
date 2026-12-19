@@ -3,9 +3,9 @@
  * No network: the HTTP layer is replaced by a fake.
  */
 
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
-import type { Get, HttpResponse } from "../src/http.js";
+import type { Get, HttpResponse } from "../src/migros/http.js";
 import {
   checkRecipeId,
   fetchMigustoRecipe,
@@ -22,8 +22,8 @@ import {
   recipesFromSearch,
   searchRecipesRequest,
   slugFromRecipeUrl,
-} from "../src/recipes.js";
-import { recipeProduct } from "../src/tools.js";
+} from "../src/migros/recipes.js";
+import { recipeProduct } from "../src/migros/tools.js";
 
 /** Answers each GET with the next reply in the list. */
 function fakeGet(...replies: HttpResponse[]) {

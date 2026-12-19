@@ -1,7 +1,4 @@
-node_modules
-dist
-.env
-*.mcpb
-# Live tests: test-account credentials and the saved test session (never commit)
-.env.live
-.live-session/
+node_modules/
+.vercel/
+.env*
+!.env.example

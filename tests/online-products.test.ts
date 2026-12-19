@@ -3,7 +3,7 @@
  * No network: the HTTP layer is replaced by a fake.
  */
 
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import {
   getOnlineCards,
@@ -15,8 +15,8 @@ import {
   productIdsFromOnlineSearch,
   searchOnline,
   type Post,
-} from "../src/online.js";
-import { checkedUnitPrice, describeProduct, onlineOffer, packAmount, storageOf } from "../src/tools.js";
+} from "../src/migros/online.js";
+import { checkedUnitPrice, describeProduct, onlineOffer, packAmount, storageOf } from "../src/migros/tools.js";
 
 /** A fake transport that records each call and answers with `reply`. */
 function fakePost(reply: { status: number; data: unknown }) {

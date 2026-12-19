@@ -1,0 +1,7 @@
+{
+  "regions": ["fra1"],
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": { "api/index.ts": { "maxDuration": 60, "includeFiles": "iphone/**" } },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

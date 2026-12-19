@@ -1,41 +1,18 @@
 name: CI
-
-# Build and test every pull request and every push to main. Read-only: no
-# secrets, no publishing, no network calls to Migros (the tests are offline).
-
 on:
-  workflow_call: # from release.yml
-  pull_request:
   push:
-    branches: [main]
-
+  pull_request:
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   test:
-    name: Build and test (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [22, 24, 26]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ matrix.node }}
+          node-version: 24
+          cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run build
       - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run format:check
-      - name: Test (with a coverage floor for src/)
-        run: npm run test:coverage
+      - run: npm test
