@@ -225,6 +225,14 @@ describe("the tools' checks", () => {
     expect((await s.call("change_shopping_list", change)).json.list.listId).toBe(2);
   });
 
+  it("tell lists of the same name apart by whether they are shared", async () => {
+    s.migros.lists.push({ id: 3, name: "Familie", items: [], collaborators: [{ name: "Lena" }] });
+    await first();
+    const { lists } = (await s.call("get_shopping_lists")).json;
+    expect(lists.filter((l: { name: string }) => l.name === "Familie")).toMatchObject([{ listId: 1 }, { listId: 3, sharedWith: 1 }]);
+    expect(JSON.stringify(await s.store.snapshot())).not.toContain("Lena");
+  });
+
   it("queue nothing for unknown products or items that are not there", async () => {
     await first();
     const unknown = { listId: 1, items: [{ productId: "200", quantity: 1 }, { productId: "999", quantity: 1 }] };

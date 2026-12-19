@@ -21,6 +21,7 @@ interface Sent {
 interface FakeList {
   id: number;
   name: string;
+  collaborators?: unknown[];
   items: Array<{ id: string; type: string; quantity: number; note?: string }>;
 }
 
@@ -95,7 +96,7 @@ export class FakeMigros {
     const at = `${r.method} ${path.split("?")[0]}`;
     switch (at) {
       case "GET /shopping-list/public/v1/lists/overview":
-        return ok(this.lists.map((l) => ({ shoppingListId: l.id, shoppingListName: l.name, itemsCount: l.items.length })));
+        return ok(this.lists.map((l) => ({ shoppingListId: l.id, shoppingListName: l.name, collaborators: l.collaborators, itemsCount: l.items.length })));
       case "GET /shopping-list/public/v2/list/details":
         return details(byId(Number(path.split("shoppingListId=")[1])));
       case "PUT /shopping-list/public/v3/items": {

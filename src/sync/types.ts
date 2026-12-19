@@ -14,7 +14,7 @@ export const ItemSchema = z.object({
 });
 export type Item = z.infer<typeof ItemSchema>;
 
-export const ListSchema = z.object({ id, name: z.string().max(200), items: z.array(ItemSchema).max(1000) });
+export const ListSchema = z.object({ id, name: z.string().max(200), sharedWith: z.number().int().min(0).optional(), items: z.array(ItemSchema).max(1000) });
 export type List = z.infer<typeof ListSchema>;
 
 const record = z.record(z.string(), z.unknown());

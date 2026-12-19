@@ -36,7 +36,7 @@ async function state(store: Store): Promise<{ snapshot: Snapshot; waiting: Chang
   return { snapshot, waiting, lists: withChanges(snapshot.lists, waiting) };
 }
 
-const listKey = (l: List) => ({ listId: l.id, name: l.name, itemCount: l.items.length });
+const listKey = (l: List) => ({ listId: l.id, name: l.name, itemCount: l.items.length, sharedWith: l.sharedWith });
 
 async function pickList(store: Store, lists: List[], asked?: number): Promise<List> {
   const id = asked ?? (await store.defaultListId()) ?? (lists.length === 1 ? lists[0].id : undefined);

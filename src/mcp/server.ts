@@ -97,7 +97,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
   tool("get_recipe_products", "Recipe products", "Migros products that Migusto suggests for a recipe.", S.GetRecipeProductsSchema, READ, (a) => products.getRecipeProducts(a));
 
   // The account: the iPhone's last copy, and changes waiting for the iPhone.
-  tool("get_shopping_lists", "Shopping lists", "The shopping lists in the Migros app, with ids. Names can occur twice: tell them apart by id and itemCount.", z.object({}), READ, () =>
+  tool("get_shopping_lists", "Shopping lists", "The shopping lists in the Migros app, with ids. Names can occur twice: tell them apart by id, itemCount and sharedWith (number of other people on the list).", z.object({}), READ, () =>
     account.getLists(me)
   );
   tool("get_shopping_list", "Read a shopping list", "The items of one shopping list, with waiting changes already included. Without listId: the default list.", z.object({ listId: listId.optional() }), READ, (a) =>

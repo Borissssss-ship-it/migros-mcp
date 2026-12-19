@@ -414,6 +414,8 @@ async function readAccount() {
     lists.push({
       id: l.shoppingListId,
       name: String(l.shoppingListName || ""),
+      // Nur ob und mit wie vielen, nicht mit wem.
+      sharedWith: Array.isArray(l.collaborators) ? l.collaborators.length : undefined,
       items: itemsOf(details).map((i) => ({
         id: String(i.id),
         type: String(i.type || "PRODUCT"),
