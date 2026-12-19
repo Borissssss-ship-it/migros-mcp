@@ -3,6 +3,7 @@
 import type { Context, Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { isAllowedEmail } from "../../config/env.js";
+import { GoogleExchangeError } from "../../auth/google.js";
 import { seal, unseal, type Claims } from "../../auth/tokens.js";
 import { CODE_TTL, NONCE_COOKIE, googleRedirectUri, page, redirectWith, safeEqual, type AuthVariables, type OAuthDeps } from "./shared.js";
 
@@ -56,12 +57,13 @@ export function mountGoogleCallback<E extends { Variables: AuthVariables }>(
         redirectUri: googleRedirect,
         nonce: pending.nonce,
       });
-    } catch {
+    } catch (e) {
+      const reason = e instanceof GoogleExchangeError ? ` (${e.reason})` : "";
       return page(
         c,
         400,
         "Sign-in failed",
-        "Google sign-in could not be verified.",
+        `Google sign-in could not be verified${reason}.`,
       );
     }
     if (!identity.emailVerified || !isAllowedEmail(config, identity.email)) {

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.js";
 import { loadAuthConfig, type AuthConfig } from "../../config/env.js";
 import { deriveKeys } from "../../auth/tokens.js";
-import type { GoogleAuth, GoogleIdentity } from "../../auth/google.js";
+import { GoogleExchangeError, type GoogleAuth, type GoogleIdentity } from "../../auth/google.js";
 import { testStore } from "../../../tests/support/store.js";
 
 const BASE = "https://mcp.example.test";
@@ -213,6 +213,19 @@ describe("authorization code flow", () => {
     const google = new URL((await authorize(app, id)).headers.get("location") ?? "");
     const res = await req(app, `/google/callback?${new URLSearchParams({ code: "x", state: google.searchParams.get("state") ?? "" })}`);
     expect(res.status).toBe(400);
+  });
+});
+
+describe("a failed Google exchange", () => {
+  it("shows Google's error code and issues nothing", async () => {
+    const google = fakeGoogle(() => {
+      throw new GoogleExchangeError(401, "invalid_client");
+    });
+    const app = createApp({ config: makeConfig(), google, store: testStore() });
+    const res = await signIn(app, await clientId(app));
+    expect(res.status).toBe(400);
+    expect(res.headers.get("location")).toBeNull();
+    expect(await res.text()).toContain("(invalid_client)");
   });
 });
 

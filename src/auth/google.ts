@@ -22,6 +22,17 @@ export interface GoogleAuth {
   }): Promise<GoogleIdentity>;
 }
 
+// Google refused the code exchange. The reason is Google's error code (invalid_client: wrong
+// GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET), which holds no secret and may be shown.
+export class GoogleExchangeError extends Error {
+  constructor(
+    status: number,
+    readonly reason: string,
+  ) {
+    super(`Google token exchange failed (${status}, ${reason})`);
+  }
+}
+
 const GOOGLE_AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
 const GOOGLE_JWKS = createRemoteJWKSet(
@@ -58,8 +69,11 @@ export function createGoogleAuth(config: AuthConfig): GoogleAuth {
           grant_type: "authorization_code",
         }).toString(),
       });
-      if (!res.ok)
-        throw new Error(`Google token exchange failed (${res.status})`);
+      if (!res.ok) {
+        const { error } = (await res.json().catch(() => ({}))) as { error?: unknown };
+        const known = typeof error === "string" && /^[a-z_]{1,40}$/.test(error);
+        throw new GoogleExchangeError(res.status, known ? error : "unknown");
+      }
       const { id_token: idToken } = (await res.json()) as { id_token?: string };
       if (!idToken) throw new Error("Google returned no ID token");
       const { payload } = await jwtVerify(idToken, GOOGLE_JWKS, {
